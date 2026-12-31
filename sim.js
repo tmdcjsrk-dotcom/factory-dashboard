@@ -68,6 +68,10 @@ window.SIM = (() => {
       const dr = m.drift.find(q => t >= q[0] && t < q[1]), ng = x.ng[shots], parts = shots * m.cav;
       const cyc = running ? x.e[cur] - x.s[cur] : m.cyc, n = rnd(d, i, Math.max(cur, 0), 5) * 2 - 1;
       const stopSec = m.stops.reduce((a, q) => a + Math.max(0, Math.min(t, q[0] + q[1] * 60) - q[0]), 0);
+      const A = 1 - stopSec / Math.max(1, t - OPEN), P = Math.min(1, shots * m.cyc * .96 / Math.max(1, t - OPEN - stopSec)), Qy = parts ? (parts - ng) / parts : 1;
+      const holdOf = k => { const z = m.drift.find(q => x.s[k] >= q[0] && x.s[k] < q[1]); return m.press * .67 * (z ? (z[2] === "플래시" ? 1.17 : .78) : 1) * (1 + (rnd(d, i, k, 5) * 2 - 1) * .015) };
+      const spc = []; for (let k = Math.max(0, shots - 40); k < shots; k++) spc.push(holdOf(k));
+      const segs = [{ a: OPEN, b: t, s: "run" }, ...m.drift.filter(q => q[0] < t).map(q => ({ a: q[0], b: Math.min(t, q[1]), s: "warn", r: q[2] })), ...m.stops.filter(q => q[0] < t).map(q => ({ a: q[0], b: Math.min(t, q[0] + q[1] * 60), s: "stop", r: q[2] }))];
       const fed = x.pulls.filter(q => q <= t).length, bags = x.bags.filter(q => q <= t).length, used = (cur + 1) * x.w;
       return {
         no: m.no, ton: m.ton, product: m.product, mat: MAT[m.mat].code, grade: MAT[m.mat].grade, color: m.mat,
@@ -76,7 +80,7 @@ window.SIM = (() => {
         shots, qty: parts, good: parts - ng, ng, plan: Math.round(x.e.length * m.cav * 1.02 / 10) * 10,
         temp: m.temp + wob(i, .8, 1), mold: m.mold + wob(i + 4, .5, 1),
         hold: m.press * .67 * (dr ? (dr[2] === "플래시" ? 1.17 : .78) : 1) * (1 + n * .015), holdSet: m.press * .67,
-        uptime: 1 - stopSec / Math.max(1, t - OPEN), pmax: 110,
+        uptime: A, perf: P, qual: Qy, oee: A * P * Qy, stopMin: stopSec / 60, spc, segs, pmax: 110,
         curve: XS.map(q => curve(m, q, dr && dr[2], n)), ref: XS.map(q => curve(m, q, null, 0)),
         _: { good: (parts - ng) * m.part / 1000, ng: ng * m.part / 1000, runner: shots * m.runner / 1000, wip: running ? x.w : 0, fed, bags, used, i }
       };
@@ -85,6 +89,7 @@ window.SIM = (() => {
       const x = D[i], M = MAT[i], last = x.pulls[q._.fed - 1] ?? -1e9;
       return {
         no: q.no, mat: M.code, grade: M.grade, color: i, lot: lot(d, i, 1 + q._.bags), bags: q._.bags, status: q.status, reason: q.reason,
+        kgh: x.w * 3600 / MC[i].cyc, hist: Array.from({ length: 31 }, (_, k) => { const z = t - (30 - k) * 60; return (Math.sin(z / 37 + i + 9) + Math.sin(z / 11 + (i + 9) * 2)) * .45 }),
         dryer: { kg: 40 + 25 * q._.bags - 1.2 * q._.fed, cap: 75, temp: M.set + wob(i + 9, .9, 1), set: M.set, dew: M.dew + wob(i, .6, 1) },
         hopper: { kg: .8 + 1.2 * q._.fed - q._.used, cap: 2.4 }, pulling: t - last < 14, fedKg: 25 * q._.bags
       };
@@ -124,7 +129,8 @@ window.SIM = (() => {
 
     const hourly = Array.from({ length: 10 }, (_, k) => {
       const a = OPEN + k * H, g = z => sum(D.map((x, i) => { const n = upto(x.e, z); return (n * MC[i].cav - x.ng[n]) }), v => v);
-      return { h: 8 + k, qty: a < t ? g(Math.min(t, a + H)) - g(a) : 0, now: t >= a && t < a + H };
+      const c = z => D.map(x => upto(x.e, z)), n0 = c(a), n1 = c(Math.min(t, a + H));
+      return { h: 8 + k, ng: a < t ? sum(D.map((x, i) => x.ng[n1[i]] - x.ng[n0[i]]), v => v) : 0, mat: D.map((x, i) => a < t ? (n1[i] - n0[i]) * x.w : 0), qty: a < t ? g(Math.min(t, a + H)) - g(a) : 0, now: t >= a && t < a + H };
     });
     const defects = DTYPES.map(n => ({ type: n, n: sum(D.map((x, i) => x.type.slice(0, mc[i].shots).filter(v => v === n).length), v => v) }));
     const total = sum(mc, q => q.good), plan = sum(mc, q => q.plan);

@@ -7,14 +7,14 @@
 <style>
 @font-face{font-family:Num;src:url(num-700.woff2) format("woff2");font-weight:700}
 *{box-sizing:border-box;margin:0;min-width:0}
-body{background:#e9e8e3;color:#17191a;font:500 17px/1.6 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;word-break:keep-all}
-header{background:#17191a;color:#fff;padding:44px 24px 150px}header>div{max-width:1720px;margin:auto}
-h1{font-size:clamp(32px,4vw,52px);line-height:1.1;font-weight:700}header p{color:#c9c8c1;margin-top:12px;max-width:44em}
+body{background:#0f1113;color:#eef0f1;font:500 17px/1.6 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;word-break:keep-all}
+header{background:#1a1d20;color:#fff;padding:44px 24px 150px}header>div{max-width:1720px;margin:auto}
+h1{font-size:clamp(32px,4vw,52px);line-height:1.1;font-weight:700}header p{color:#a5adb3;margin-top:12px;max-width:44em}
 .wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:-110px auto 0;padding:0 24px;max-width:1768px}
-.wall a{color:inherit;text-decoration:none;display:block}.scr{position:relative;aspect-ratio:16/9;overflow:hidden;border:6px solid #000;background:#000}
+.wall a{color:inherit;text-decoration:none;display:block}.scr{position:relative;aspect-ratio:16/9;overflow:hidden;border:2px solid #3a4147;background:#000}
 .scr iframe{position:absolute;inset:0 auto auto 0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
-.wall b{display:block;font-size:26px;margin-top:14px;line-height:1.2}.wall span{color:#55595a}.wall em{font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:4px}
-a:focus-visible{outline:3px solid #b26a00;outline-offset:4px}
+.wall b{display:block;font-size:26px;margin-top:14px;line-height:1.2}.wall span{color:#a5adb3}.wall em{font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #f0a83a;outline-offset:4px}
 .in{max-width:1768px;margin:auto;padding:44px 24px 60px;display:grid;grid-template-columns:3fr 2fr;gap:32px 64px}h2{font-size:22px;margin-bottom:8px}ol{padding-left:1.3em}.in a{color:inherit;font-weight:700;display:inline-block;padding:8px 14px 8px 0}
 @media(max-width:800px){.wall,.in{grid-template-columns:minmax(0,1fr)}.wall{gap:28px}}
 </style></head><body>
@@ -23,7 +23,7 @@ a:focus-visible{outline:3px solid #b26a00;outline-offset:4px}
 <div class="in"><section><h2>모니터 3대에 띄우기</h2><ol><li>모니터마다 화면을 하나씩 엽니다. PC 한 대에 연결해도, 따로 연결해도 됩니다.</li><li>F 키 또는 화면 오른쪽 위 ‘전체화면’을 누릅니다.</li><li>숫자 키 1, 2, 3으로 화면을 바꿀 수 있습니다.</li></ol><p><a href="m.html">휴대폰 화면 열기</a> 휴대폰으로 접속하면 자동으로 이 화면이 나옵니다.</p></section>
 <section><h2>시연 장면 고르기</h2><p>주소 뒤에 시각이나 배속을 붙이면 원하는 장면이 바로 나옵니다.</p><a href="1-saip.html?t=11:35">입고 계근</a><a href="2-tuip.html?t=12:59">오투입 차단</a><a href="3-sachul.html?t=13:20">3호기 이상 감지</a><a href="3-sachul.html?speed=10">10배속</a></section></div>
 <script>{
-const P=[["1-saip.html","사입","원재료 재고, 계근, 수입검사"],["2-tuip.html","공정투입","LOT 확인, 건조, 호퍼 공급"],["3-sachul.html","사출","설비 동작, 압력 곡선, 불량"]];
+const P=[["1-saip.html","사입","재고 구성, 7일 전망, 수입검사"],["2-tuip.html","공정투입","원료 수지, 소비 비중, 건조 관리"],["3-sachul.html","사출","OEE, 보압 관리도, 불량 유형"]];
 const w=document.getElementById("w");
 w.innerHTML=P.map(p=>`<a href="${p[0]}"><div class="scr"><iframe src="${p[0]}" title="${p[1]} 미리보기" tabindex="-1"></iframe></div><b>${p[1]}</b><span>${p[2]}</span> · <em>화면 열기</em></a>`).join("");
 const fit=()=>w.querySelectorAll(".scr").forEach(s=>s.firstElementChild.style.transform=`scale(${s.clientWidth/1920})`);
