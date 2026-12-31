@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>공장 현황</title>
+<meta name="theme-color" content="#17191a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<meta property="og:title" content="사출공장 현황판"><meta property="og:description" content="사입, 공정투입, 사출 현황 (시연용 가상 데이터)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&display=swap">
+<style>
+@font-face{font-family:Num;src:url(num-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:Num;src:url(num-700.woff2) format("woff2");font-weight:700 800;font-display:swap}
+:root{color-scheme:light;--bg:#e9e8e3;--panel:#f7f6f2;--ink:#17191a;--sub:#55595a;--line:#c9c8c1;--faint:#dad9d2;--ok:#1b7443;--warn:#9a5b00;--bad:#c4281b;--m0:#2a78d6;--m1:#e08a00;--m2:#7a4fc0;--m3:#0f8f7a}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.45 Num,"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;justify-content:space-between;align-items:center}
+#day{font-size:14px;color:#c9c8c1;line-height:1.35}#clk{font-size:30px;font-weight:700;line-height:1}
+main{max-width:620px;margin:auto;padding:18px}
+.v{display:none}.v.on{display:grid;gap:28px}
+h1{font-size:30px;line-height:1.15;font-weight:700}h2{font-size:19px;font-weight:700;margin-bottom:8px}h2 small,.sub{color:var(--sub);font-size:15px;font-weight:500}
+.big{font-size:62px;font-weight:700;line-height:1;letter-spacing:-.02em}.u{font-size:.4em;font-weight:600;letter-spacing:0;margin-left:4px}
+.st{font-weight:700}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.dot{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px}
+.r{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bar{height:12px;background:var(--faint);position:relative;margin:6px 0}.bar i{display:block;height:100%;background:var(--c,var(--ink))}.bar s{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink)}
+.rows>*{border-top:1px solid var(--line);padding:12px 0}
+.al button{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--panel);border:3px solid var(--bad);padding:12px 14px;margin-top:10px}.al button.w{border-color:var(--warn)}.al b{display:block;font-size:19px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two b{display:block;font-size:32px;line-height:1.1}.two .u{font-size:.55em}
+.panel{background:var(--panel);padding:16px}
+.rng{height:16px;background:var(--faint);position:relative}.rng u{position:absolute;inset:0 20%;background:#b9d3c1}.rng.z u{left:0}.rng s{position:absolute;top:-4px;bottom:-4px;width:5px;background:var(--ink)}
+.mb{display:flex;height:34px;gap:3px;margin-bottom:8px}
+.mc{border-top:1px solid var(--line);padding:16px 0}.mc .no{font-size:26px;font-weight:700}.mc .q{font-size:32px;font-weight:700;line-height:1.1}
+.mc svg{display:block;width:100%;margin-top:8px;font-family:inherit}
+.hr{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;height:130px;align-items:end;border-bottom:2px solid var(--ink);position:relative}.hr i{background:#8b8d88}.hr i.n{background:var(--ink)}.hr hr{position:absolute;left:0;right:0;border:0;border-top:2px dashed var(--bad)}
+.hl{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;text-align:center;font-size:14px}
+.ng{display:grid;grid-template-columns:76px 1fr 30px;gap:8px;align-items:center}.ng i{height:16px;background:var(--bad)}
+nav{position:fixed;inset:auto 0 0;background:var(--ink);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{color:#c9c8c1;text-decoration:none;text-align:center;font-weight:700;padding:17px 4px 15px;border-top:4px solid transparent}nav a[aria-current]{color:#fff;border-color:#fff}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}.lk{color:inherit;font-weight:700;display:inline-block;padding:10px 0}
+</style></head><body>
+<header><div id="day"></div><div id="clk"></div></header>
+<main>
+<div class="v" id="v-home"><section class="al"><h1 id="msg"></h1><div id="al"></div></section><section><h2>오늘 양품</h2><div id="hq"></div></section><section><h2>사출기</h2><div class="rows" id="hm"></div></section><section class="two" id="h2"></section><a class="lk" href="index.html#wall">모니터용 큰 화면 보기</a></div>
+<div class="v" id="v-saip"><section><h1>사입</h1></section><section><h2>원재료 재고 <small>세로선 = 안전재고</small></h2><div class="rows" id="sm"></div></section><section class="panel" id="sn"></section><section><h2>오늘 입고</h2><div class="rows" id="sd"></div></section><section class="two" id="sp"></section></div>
+<div class="v" id="v-tuip"><section><h1>공정투입</h1></section><section><h2>오늘 투입 포대</h2><div class="big" id="tb"></div></section><section id="tk"></section><section><h2>라인별 공급</h2><div class="rows" id="tl"></div></section><section><h2>투입량은 어디로 갔나</h2><div class="mb" id="tm"></div><div id="tn"></div></section><section><h2>투입 기록</h2><div class="rows" id="tg"></div></section></div>
+<div class="v" id="v-sachul"><section><h1>사출</h1></section><section class="panel" id="ca"></section><section id="cm"></section><section><h2>시간대별 양품 <small id="cp"></small></h2><div class="hr" id="ch"></div><div class="hl" id="cl"></div></section><section><h2>불량 원인 <small id="cr"></small></h2><div class="ng" id="cn"></div></section></div>
+</main>
+<nav aria-label="화면 이동"><a href="#home">요약</a><a href="#saip">사입</a><a href="#tuip">투입</a><a href="#sachul">사출</a></nav>
+<script src="config.js"></script><script src="sim.js"></script><script src="common.js"></script>
+<script>{
+const {run,set,E,N,$,col}=APP;let tab="home",built=0;
+const go=()=>{const h=location.hash.slice(1),o=tab;tab=["home","saip","tuip","sachul"].includes(h)?h:"home";document.querySelectorAll(".v").forEach(v=>v.classList.toggle("on",v.id==="v-"+tab));document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));if(o!==tab)scrollTo(0,0)};
+addEventListener("hashchange",go);go();
+$("al").addEventListener("click",e=>{const b=e.target.closest("button");if(b)location.hash=b.dataset.go});
+const ST=m=>({run:["ok","● 가동"],warn:["warn","▲ "+m.reason],stop:["bad","■ "+m.reason]}[m.status]||["","○ 확인 필요"]);
+const DS={완료:["ok","●"],보류:["bad","■"],계근:["warn","▲"],검사:["warn","▲"],예정:["","○"]},dot=c=>`<span class="dot" style="background:${col(c)}"></span>`;
+const dev=m=>(m.hold/m.holdSet-1)*100,X=i=>34+i/60*310,Y=(v,m)=>112-v/m*100;
+const bar=(p,c="var(--ink)",x="")=>`<div class="bar" style="--c:${c}"><i style="width:${Math.max(0,Math.min(100,p)).toFixed(1)}%"></i>${x}</div>`;
+const PH=[[.08,"형폐"],[.16,"충전"],[.34,"보압"],[.82,"냉각·계량"],[.9,"형개"],[2,"취출"]];
+const V={
+home(s){const A=[];
+ s.machines.forEach(m=>{if(m.status==="stop")A.push(["sachul","",`${m.no}호기 정지`,m.reason]);if(m.status==="warn")A.push(["sachul","w",`${m.no}호기 ${m.reason}`,dev(m)<0?"보압이 기준보다 낮습니다":"보압이 기준보다 높습니다"])});
+ s.materials.forEach(m=>{if(m.stock<m.safety)A.push(["saip","",`${m.grade} 재고 부족`,`${N(m.stock)} kg, ${N(m.days,1)}일분${m.held?` · ${N(m.held)} kg 검사 보류`:""}`])});
+ if(s.block&&s.block.ago<1800)A.push(["tuip","w",`오투입 차단 ${s.block.t}`,s.block.sub]);
+ set("msg",A.length?`확인할 일 ${A.length}건`:"모두 정상입니다");
+ set("al",A.map(a=>`<button data-go="${a[0]}" class="${a[1]}"><b>${E(a[2])}</b>${E(a[3])}</button>`).join(""));
+ const T=s.total,r=T.good/T.plan*100;set("hq",`<div class="big">${N(T.good)}<span class="u">개</span></div>${bar(r)}<div class="r"><span>계획 ${N(T.plan)}개의 <b>${N(r,1)}%</b></span><span>불량 <b class="bad">${N(T.ng)}</b></span></div>`);
+ set("hm",s.machines.map(m=>{const q=ST(m);return `<div class="r"><b>${E(m.no)}호기 <span class="sub">${E(m.product)}</span></b><span class="st ${q[0]}">${E(q[1])}</span></div>`}).join(""));
+ set("h2",`<div><span class="sub">투입 포대</span><b>${N(s.input.bags)}<span class="u">포</span></b></div><div><span class="sub">입고 확정</span><b>${N(s.purchase.kg)}<span class="u">kg</span></b></div>`)},
+saip(s){const mx=Math.max(...s.materials.map(m=>Math.max(m.stock,m.safety)))*1.05;
+ set("sm",s.materials.map(m=>`<div><div class="r"><b>${dot(m.color)}${E(m.grade)}</b><b style="font-size:24px">${N(m.stock)} kg</b></div>${bar(m.stock/mx*100,col(m.color),`<s style="left:${m.safety/mx*100}%"></s>`)}<div class="r"><span class="st ${m.stock<m.safety?"bad":"ok"}">${m.stock<m.safety?"■ 부족":"● 충분"}</span><span class="sub">${N(m.days,1)}일분 · 안전 ${N(m.safety)}${m.held?` · 보류 ${N(m.held)}`:""}</span></div></div>`).join(""));
+ const f=s.deliveries[s.focus];if(f){const d=DS[f.state]||DS.예정,L=f.state==="계근"?N(s.scale.kg,2)+'<span class="u">kg</span>':f.state==="예정"?Math.floor(f.eta/60)+'<span class="u">분 후 도착</span>':N(f.kg)+'<span class="u">kg</span>';
+ set("sn",`<div class="r"><h2>${dot(f.color)}${E(f.mat)}</h2><span class="st ${d[0]}">${d[1]} ${E(f.state)}</span></div><div class="big">${L}</div><div class="sub" style="margin:4px 0 14px">${E(f.vendor)} · ${E(f.lot)} · ${f.weighed}/${f.bags}포</div>`+s.inspect.map(q=>{const z=q.lo===0,h=q.value!=null,k=h&&q.value>=q.lo&&q.value<=q.hi,x=h?(z?q.value/q.hi*80:20+(q.value-q.lo)/(q.hi-q.lo)*60):0;return `<div style="margin-top:12px"><div class="r"><span>${E(q.name)}</span>${h?`<b class="${k?"":"bad"}">${N(q.value,q.dp)} ${E(q.unit)}</b>`:'<span class="sub">측정 전</span>'}</div><div class="rng ${z?"z":""}"><u></u>${h?`<s style="left:${Math.max(0,Math.min(98,x)).toFixed(1)}%"></s>`:""}</div></div>`}).join(""))}
+ set("sd",s.deliveries.map(d=>{const q=DS[d.state]||DS.예정;return `<div class="r"><b>${E(d.arr)}</b><span style="flex:1">${dot(d.color)}${E(d.mat)}</span><span>${N(d.kg)} kg</span><span class="st ${q[0]}" style="white-space:nowrap">${q[1]} ${E(d.state)}</span></div>`}).join(""));
+ set("sp",`<div><span class="sub">오늘 사입 금액</span><b>${N(s.purchase.won/1e4)}<span class="u">만원</span></b></div><div><span class="sub">창고 온·습도</span><b>${N(s.room.temp,1)}<span class="u">℃</span> ${N(s.room.hum)}<span class="u">%</span></b></div>`)},
+tuip(s){const I=s.input,b=s.block;set("tb",`${N(I.bags)}<span class="u">포 · ${N(I.bagKg)} kg</span>`);
+ set("tk",b?`<div class="panel" style="border:3px solid var(--bad)"><div class="r"><b class="bad">■ 오투입 차단</b><b>오늘 ${b.n}건</b></div>${E(b.t)} · ${E(b.sub)}</div>`:'<div class="panel"><b class="ok">● 오투입 없음</b></div>');
+ set("tl",s.lanes.map(l=>{const q=l.status==="run"?["ok","● 공급 중"]:ST(l);return `<div><div class="r"><b style="font-size:20px">${E(l.no)}호기 <span class="sub">${E(l.lot)}</span></b><span class="st ${q[0]}">${E(q[1])}</span></div><div class="two" style="margin-top:8px"><div><div class="r"><span class="sub">건조기</span><b style="font-size:17px">${N(l.dryer.temp,1)}℃</b></div>${bar(l.dryer.kg/l.dryer.cap*100,col(l.color))}<span class="sub">잔량 ${N(l.dryer.kg)} kg</span></div><div><div class="r"><span class="sub">호퍼</span><b style="font-size:17px">${N(l.hopper.kg,2)} kg</b></div>${bar(l.hopper.kg/l.hopper.cap*100,col(l.color))}<span class="sub">${l.pulling?"이송 중":"투입 "+l.bags+"포"}</span></div></div></div>`}).join(""));
+ const P=[["양품",I.good,"#17191a"],["러너",I.runner,"#8b8d88"],["불량",I.ng,"#c4281b"],["설비 안 잔량",I.wip,"#c9c8c1"]];
+ set("tm",P.map(p=>`<i style="flex:${p[1].toFixed(2)};background:${p[2]};min-width:4px"></i>`).join(""));set("tn",P.map(p=>`<div class="r"><span><span class="dot" style="background:${p[2]}"></span>${p[0]}</span><b>${N(p[1],1)} kg</b></div>`).join(""));
+ set("tg",s.log.map(l=>`<div><b>${E(l.t)}</b>&ensp;${dot(l.color)}${E(l.title)}<div class="sub">${E(l.sub)}</div></div>`).join(""))},
+sachul(s){const M=s.machines;
+ if(!built){$("cm").innerHTML=M.map((m,i)=>{const p=m.ref.map((v,k)=>[X(k).toFixed(1),v]);return `<div class="mc"><div id="a${i}"></div><svg viewBox="0 0 350 122" role="img" aria-label="${E(m.no)}호기 압력 곡선"><path d="M34 112H344M34 12V112" stroke="#8b8d88" fill="none"/><path fill="#b9d3c1" d="M${p.map(q=>q[0]+" "+Y(q[1]*1.09+2,m.pmax).toFixed(1)).join("L")}L${p.slice().reverse().map(q=>q[0]+" "+Y(Math.max(0,q[1]*.91-2),m.pmax).toFixed(1)).join("L")}Z"/><path id="cu${i}" fill="none" stroke-width="3"/><circle id="cd${i}" r="6"/><text x="29" y="20" font-size="13" text-anchor="end" fill="#55595a">${N(m.pmax)}</text><text x="29" y="116" font-size="13" text-anchor="end" fill="#55595a">0</text><text x="344" y="20" font-size="14" text-anchor="end" fill="#55595a">압력 MPa</text><text id="ph${i}" x="344" y="44" font-size="19" font-weight="700" text-anchor="end" fill="#17191a"></text></svg><div class="sub" id="b${i}"></div></div>`}).join("");built=M.length}
+ M.slice(0,built).forEach((m,i)=>{const q=ST(m);set("a"+i,`<div class="r"><span class="no">${E(m.no)}호기</span><span class="st ${q[0]}">${E(q[1])}</span></div><div class="r"><span>${dot(m.color)}${E(m.product)}</span><span class="q">${N(m.good)}<span class="u sub">/ ${N(m.plan)}</span></span></div>${bar(m.good/m.plan*100)}`);
+ set("b"+i,`보압 ${N(m.hold,1)} · 수지 ${N(m.temp)}℃ · 금형 ${N(m.mold)}℃<br>불량 ${N(m.ng)} · 가동률 ${N(m.uptime*100)}%`)});
+ const w=M.find(m=>m.status==="warn");set("ca",w?`<h2 class="warn">▲ AI 이상 감지 · ${E(w.no)}호기</h2>보압이 기준보다 <b>${N(Math.abs(dev(w)))}% ${dev(w)<0?"낮습니다":"높습니다"}</b> (${N(w.holdSet,1)} → ${N(w.hold,1)} MPa). 보압 설정을 확인하고 최근 제품을 선별하세요.`:'<h2 class="ok">● AI 이상 감지 · 특이 없음</h2>가동 중인 설비의 압력 곡선이 모두 기준 범위 안에 있습니다.');
+ const mx=Math.max(s.hourPlan,...s.hourly.map(h=>h.qty))*1.06;set("cp",`점선 = 계획 ${N(s.hourPlan)}개`);
+ set("ch",s.hourly.map(h=>`<i class="${h.now?"n":""}" style="height:${(h.qty/mx*100).toFixed(1)}%"></i>`).join("")+`<hr style="bottom:${s.hourPlan/mx*100}%">`);set("cl",s.hourly.map(h=>h.now?`<b>${h.h}</b>`:`<span>${h.h}</span>`).join(""));
+ const D=[...s.defects].sort((a,b)=>b.n-a.n),dm=Math.max(1,...D.map(d=>d.n)),T=s.total;set("cr",`${N(T.ng)}개 · ${N(T.ng/Math.max(1,T.ng+T.good)*100,2)}%`);set("cn",D.map(d=>`<b>${E(d.type)}</b><i style="width:${d.n/dm*100}%"></i><b>${d.n}</b>`).join(""))}};
+run(null,s=>V[tab](s),(s,dt)=>{if(tab!=="sachul"||!built)return;s.machines.slice(0,built).forEach((m,i)=>{const z=m.status==="stop",x=Math.min(.999,(m.elapsed+dt)/m.cycle),n=Math.floor(x*60),C=m.curve,y=C[n]+(C[n+1]-C[n])*(x*60-n),c=$("cu"+i),d=$("cd"+i);
+ c.setAttribute("d",z?"":"M"+C.slice(0,n+1).map((v,k)=>X(k).toFixed(1)+" "+Y(v,m.pmax).toFixed(1)).join("L")+`L${X(x*60)} ${Y(y,m.pmax)}`);c.setAttribute("stroke",m.status==="warn"?"#9a5b00":"#17191a");d.style.opacity=z?0:1;d.setAttribute("cx",X(x*60));d.setAttribute("cy",Y(y,m.pmax));
+ $("ph"+i).textContent=z?"정지":PH.find(p=>x<p[0])[1]+" "+N(x*m.cycle,1)+"초"})});
+}</script></body></html>

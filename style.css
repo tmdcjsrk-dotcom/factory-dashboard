@@ -1,0 +1,35 @@
+@font-face{font-family:Num;src:url(num-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:Num;src:url(num-700.woff2) format("woff2");font-weight:700 800;font-display:swap}
+/* 1rem = 1920×1080 기준 10px. FHD·4K 어디서든 화면에 꽉 차게 자동 확대 */
+:root{color-scheme:light;font-size:min(calc(100vw/192),calc(100vh/108));
+--bg:#e9e8e3;--panel:#f7f6f2;--ink:#17191a;--sub:#55595a;--line:#c9c8c1;--faint:#dad9d2;--ok:#1b7443;--warn:#b26a00;--bad:#c4281b;
+--m0:#2a78d6;--m1:#e08a00;--m2:#7a4fc0;--m3:#0f8f7a}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 2rem/1.35 Num,"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;overflow:hidden;word-break:keep-all}
+.stage{width:192rem;height:108rem;margin:0 auto;display:grid;grid-template-rows:12rem 1fr}
+header{background:var(--ink);color:#fff;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4rem;padding:0 4rem;margin:0 calc((192rem - 100vw)/2);padding-inline:calc(4rem + (100vw - 192rem)/2)}
+header h1{font-size:6.4rem;font-weight:700;line-height:1;letter-spacing:-.02em}
+header p{font-size:3.2rem;font-weight:600;line-height:1.2}
+header p.alert::before{content:"▲";color:#ffb02e;margin-right:1.2rem}
+.clk{display:grid;grid-template-columns:auto auto;gap:0 2.4rem;align-items:center;text-align:right}
+.clk b{font-size:5.6rem;line-height:1;font-weight:700}.clk small{font-size:1.9rem;color:#c9c8c1;line-height:1.3}
+nav{display:flex;gap:.4rem;grid-column:1/3;justify-content:flex-end;margin-top:.4rem}
+nav a,nav button{font-family:inherit;font-size:1.9rem;font-weight:600;line-height:1;color:#c9c8c1;background:none;border:0;text-decoration:none;padding:.5rem 1rem;cursor:pointer}
+nav a[aria-current]{color:#fff;box-shadow:inset 0 -.3rem #fff}nav :focus-visible{outline:.3rem solid #ffb02e}
+main{padding:3rem 4rem;display:grid;gap:3rem;min-height:0}
+section{min-height:0}
+h2{font-size:2.6rem;font-weight:700;line-height:1.2}
+h2 small{font-size:1.9rem;font-weight:500;color:var(--sub);margin-left:1rem}
+.big{font-weight:700;line-height:.95;letter-spacing:-.02em}
+.sub{color:var(--sub)}.u{font-size:.42em;font-weight:600;letter-spacing:0;margin-left:.15em}
+.dot{display:inline-block;width:1.6rem;height:1.6rem;border-radius:.3rem;vertical-align:-.1rem;margin-right:.8rem}
+.st{font-weight:700;white-space:nowrap}.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}
+.panel{background:var(--panel);padding:2.4rem 2.8rem}
+table{width:100%;border-collapse:collapse}td{border-top:.1rem solid var(--line);padding:0 .6rem 0 0}
+svg{display:block;width:100%;height:100%;font-family:inherit}
+@media(max-width:900px) and (orientation:portrait){
+ :root{font-size:1.95vw}body{overflow:auto}.stage{width:auto;height:auto;display:block}
+ header{grid-template-columns:1fr;gap:1.4rem;margin:0;padding:2rem}.clk{justify-content:start;text-align:left}nav{justify-content:flex-start}nav a,nav button{padding:1.4rem 1rem}
+ main,.rt,.side{display:block!important}main{padding:2rem}.ins{grid-template-columns:11rem 1fr 13rem!important;gap:1.2rem!important}.scale .big{font-size:8rem!important}.cols{align-items:start}.col b.n{font-size:1.9rem!important}main>*,.rt>*,.side>*{margin-bottom:3rem}.hs{overflow-x:auto}.mc{width:136rem;padding:1rem 0}.lane{padding:1rem 0}
+ .foot{grid-template-columns:1fr!important;gap:2rem!important}.foot>div{text-align:left!important}.col .big{font-size:4.6rem!important}.col>div:last-child{font-size:1.7rem}.cols{gap:1.4rem!important}.safe span{font-size:1.5rem}.log td,.del td{font-size:1.8rem}
+}

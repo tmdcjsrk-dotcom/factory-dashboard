@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사출 현황판</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+main{grid-template-columns:136rem 1fr;gap:4rem}
+.mcs{display:grid;grid-template-rows:repeat(4,1fr)}
+.mc{border-top:.1rem solid var(--line);display:grid;grid-template-columns:27rem 47rem 33rem 1fr;gap:2.4rem;align-items:center}.mc:first-child{border:0}
+.mc .no{font-size:5.6rem;font-weight:700;line-height:1}.mc .st{font-size:2.5rem;white-space:normal;line-height:1.2}
+.mc .q{white-space:nowrap;font-size:4.8rem;font-weight:700;line-height:1}
+.bar{height:1.4rem;background:var(--faint);margin:.7rem 0}.bar i{display:block;height:100%;background:var(--ink)}
+.side{display:grid;grid-template-rows:auto auto 1fr auto;gap:2.4rem}
+.hero .big{font-size:13rem}
+.hr{display:grid;grid-template-columns:repeat(10,1fr);gap:.6rem;height:17rem;align-items:end;position:relative;margin-top:1rem;border-bottom:.2rem solid var(--ink)}
+.hr i{background:#8b8d88;display:block}.hr i.n{background:var(--ink)}.hr hr{position:absolute;left:0;right:0;border:0;border-top:.25rem dashed var(--bad)}
+.hl{display:grid;grid-template-columns:repeat(10,1fr);gap:.6rem;text-align:center;font-size:1.9rem}
+.ng{display:grid;grid-template-columns:11rem 1fr 4rem;gap:.6rem 1.4rem;align-items:center;margin-top:1rem}.ng i{height:2.2rem;background:var(--bad);display:block}
+.ai{background:var(--panel);padding:1.8rem 2.2rem;border:.4rem solid var(--line)}.ai.w{border-color:var(--warn)}
+</style></head><body><div class="stage"><header></header><main>
+<section class="mcs hs" id="mcs"></section>
+<div class="side"><section class="hero"><h2>오늘 양품</h2><div class="big" id="hero"></div><div class="bar" id="hb"></div><div id="hs"></div></section>
+<section><h2>시간대별 양품<small id="hp"></small></h2><div class="hr" id="hr"></div><div class="hl" id="hl"></div></section>
+<section><h2>불량 원인<small id="ngr"></small></h2><div class="ng" id="ng"></div></section>
+<section class="ai" id="ai"></section></div>
+</main></div>
+<script src="config.js"></script><script src="sim.js"></script><script src="common.js"></script>
+<script>{
+const {run,msg,set,E,N,$,col}=APP;let built=0;
+const PH=[[.08,"형폐"],[.16,"충전"],[.34,"보압"],[.82,"냉각·계량"],[.9,"형개"],[1.01,"취출"]];
+const X=i=>44+i/60*280,Y=(v,m)=>146-v/m*128;
+function build(M){$("mcs").innerHTML=M.map((m,i)=>{const c=col(m.color);return `<div class="mc"><div id="a${i}"></div>
+<div class="hs"><svg viewBox="0 0 470 200" role="img" aria-label="${E(m.no)}호 사출기 동작">
+<path d="M0 172h470v14H0z" fill="#17191a"/><path d="M6 60h14v112H6zM196 50h22v122h-22z" fill="#55595a"/><path d="M20 72h176M20 152h176" stroke="#8b8d88" stroke-width="6"/>
+<path id="ro${i}" stroke="#8b8d88" stroke-width="16"/>
+<g id="mv${i}"><path d="M0 54h20v118H0z" fill="#55595a"/><path d="M20 72h30v80H20z" fill="#17191a"/></g>
+<path d="M166 72h30v80h-30z" fill="#17191a"/><rect id="cv${i}" x="158" y="88" width="14" height="48" rx="2" fill="${c}"/>
+<rect id="pt${i}" width="14" height="34" rx="2" fill="${c}"/>
+<path d="M218 98l20-12h176v52H238l-20-12z" fill="#f7f6f2" stroke="#17191a" stroke-width="4"/><path d="M414 82h50v60h-50z" fill="#55595a"/>
+<clipPath id="bc${i}"><path d="M222 100l18-10h172v44H240l-18-10z"/></clipPath><g clip-path="url(#bc${i})"><rect id="ml${i}" x="220" y="86" height="52" fill="${c}"/><g id="sc${i}"><path d="M0 112l14-9h190v18H14z" fill="#17191a"/>${Array.from({length:9},(_,k)=>`<path d="M${18+k*20} 90l9 44" stroke="#17191a" stroke-width="6"/>`).join("")}</g></g>
+<path d="M352 24h62l-16 40v22h-30V64z" fill="${c}" stroke="#17191a" stroke-width="4"/>
+<text id="ph${i}" x="6" y="34" font-size="27" font-weight="700" fill="#17191a"></text></svg></div>
+<div><svg viewBox="0 0 330 200" role="img" aria-label="${E(m.no)}호기 사출 압력 곡선"><path d="M44 146H324M44 18V146" stroke="#8b8d88" stroke-width="2" fill="none"/><path id="bd${i}" fill="#b9d3c1"/><path id="cu${i}" fill="none" stroke="#17191a" stroke-width="4" stroke-linejoin="round"/><circle id="cd${i}" r="7"/><text x="38" y="28" font-size="19" text-anchor="end" fill="#55595a">${N(m.pmax)}</text><text x="38" y="150" font-size="19" text-anchor="end" fill="#55595a">0</text><text x="324" y="34" font-size="20" text-anchor="end" fill="#55595a">압력 MPa</text><text id="hd${i}" x="44" y="182" font-size="22" fill="#17191a"></text></svg></div>
+<div id="q${i}"></div></div>`}).join("");
+ M.forEach((m,i)=>{const p=m.ref.map((v,k)=>[X(k),v]);$("bd"+i).setAttribute("d","M"+p.map(q=>q[0].toFixed(1)+" "+Y(q[1]*1.09+2,m.pmax).toFixed(1)).join("L")+"L"+p.reverse().map(q=>q[0].toFixed(1)+" "+Y(Math.max(0,q[1]*.91-2),m.pmax).toFixed(1)).join("L")+"Z")});built=M.length}
+run(2,s=>{const M=s.machines;if(!built)build(M);
+ const w=M.filter(m=>m.status==="warn"),st=M.filter(m=>m.status==="stop"),dev=m=>(m.hold/m.holdSet-1)*100;
+ w[0]?msg(`${w[0].no}호기 보압 ${dev(w[0])<0?"저하":"과다"}, ${w[0].reason}`,1):st[0]?msg(`${st[0].no}호기 정지 중 · ${st[0].reason}`,1):msg(`사출기 ${M.length}대 모두 정상 가동 중입니다`);
+ M.forEach((m,i)=>{if(i>=built)return;
+ const S={run:["ok","● 가동"],warn:["warn","▲ "+m.reason],stop:["bad","■ "+m.reason+(m.stopFor?" "+Math.ceil(m.stopFor/60)+"분째":"")]}[m.status];
+ set("a"+i,`<div class="no">${E(m.no)}호기 <span class="sub" style="font-size:2rem;font-weight:500">${E(m.ton)}톤</span></div><b style="font-size:2.6rem">${E(m.product)}</b><div><span class="dot" style="background:${col(m.color)}"></span>${E(m.grade)}</div><div class="st ${S[0]}">${E(S[1])}</div>`);
+ $("hd"+i).textContent=`보압 ${N(m.hold,1)} · 수지 ${N(m.temp)} · 금형 ${N(m.mold)}℃`;
+ set("q"+i,`<div class="q">${N(m.good)}<span class="u" style="color:var(--sub)">/ ${N(m.plan)}</span></div><div class="bar"><i style="width:${Math.min(100,m.good/m.plan*100).toFixed(1)}%"></i></div><div style="display:flex;justify-content:space-between"><span>불량 <b ${m.ng?'style="color:var(--bad)"':""}>${N(m.ng)}</b></span><span>가동률 <b>${N(m.uptime*100)}%</b></span></div>`)});
+ const T=s.total,r=T.good/T.plan*100;
+ set("hero",`${N(T.good)}<span class="u">개</span>`);set("hb",`<i style="width:${Math.min(100,r).toFixed(1)}%"></i>`);set("hs",`계획 ${N(T.plan)}개의 <b>${N(r,1)}%</b>`);
+ const mx=Math.max(s.hourPlan,...s.hourly.map(h=>h.qty))*1.06;set("hp",`점선 = 시간당 계획 ${N(s.hourPlan)}개`);
+ set("hr",s.hourly.map(h=>`<i class="${h.now?"n":""}" title="${h.h}시 ${N(h.qty)}개" style="height:${(h.qty/mx*100).toFixed(1)}%"></i>`).join("")+`<hr style="bottom:${s.hourPlan/mx*100}%">`);
+ set("hl",s.hourly.map(h=>h.now?`<b>${h.h}시</b>`:`<span>${h.h}</span>`).join(""));
+ const D=[...s.defects].sort((a,b)=>b.n-a.n),dm=Math.max(1,...D.map(d=>d.n));
+ set("ngr",`${N(T.ng)}개 · 불량률 ${N(T.ng/Math.max(1,T.ng+T.good)*100,2)}%`);
+ set("ng",D.map(d=>`<b>${E(d.type)}</b><i style="width:${d.n/dm*100}%"></i><b style="text-align:right">${d.n}</b>`).join(""));
+ $("ai").className="ai"+(w.length?" w":"");
+ set("ai",w[0]?`<h2><span class="st warn">▲ AI 이상 감지 · ${E(w[0].no)}호기</span></h2>보압이 기준보다 <b>${N(Math.abs(dev(w[0])))}% ${dev(w[0])<0?"낮습니다":"높습니다"}</b> (${N(w[0].holdSet,1)} → ${N(w[0].hold,1)} MPa). 보압 설정을 확인하고 최근 제품을 선별하세요.`:`<h2><span class="st ok">● AI 이상 감지 · 특이 없음</span></h2>가동 중인 설비의 압력 곡선이 모두 기준 범위 안에 있습니다.`);
+},(s,dt)=>{if(!built)return;s.machines.slice(0,built).forEach((m,i)=>{
+ const stop=m.status==="stop",x=stop?0.9:Math.min(.999,(m.elapsed+dt)/m.cycle),e=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const op=stop?1:x<.08?1-e(x/.08):x<.82?0:x<.9?e((x-.82)/.08):1, mx=112-58*op;
+ $("mv"+i).setAttribute("transform",`translate(${mx} 0)`);$("ro"+i).setAttribute("d",`M20 112H${mx}`);
+ const fill=stop?0:x<.08?0:x<.16?(x-.08)/.08:x<.82?1:0,cv=$("cv"+i);cv.setAttribute("height",48*fill);cv.setAttribute("y",112-24*fill);
+ const pt=$("pt"+i);if(!stop&&x>=.82){const f=Math.max(0,(x-.9)/.1);pt.style.opacity=1;pt.setAttribute("x",mx+50+(158-mx-50)*.35*Math.min(1,op));pt.setAttribute("y",95+f*f*46)}else pt.style.opacity=0;
+ const sc=stop?0:x<.08?1:x<.16?1-(x-.08)/.08*.92:x<.34?.08-(x-.16)/.18*.08:x<.74?(x-.34)/.4:1;
+ $("sc"+i).setAttribute("transform",`translate(${228+sc*52} 0)`);$("ml"+i).setAttribute("width",16+sc*52);
+ $("ph"+i).textContent=stop?"정지":PH.find(p=>x<p[0])[1]+" "+N(x*m.cycle,1)+"초";
+ const n=stop?0:Math.floor(x*60),f=x*60-n,C=m.curve,cur=n<60?C[n]+(C[n+1]-C[n])*f:C[60];
+ $("cu"+i).setAttribute("d",stop?"":"M"+C.slice(0,n+1).map((v,k)=>X(k).toFixed(1)+" "+Y(v,m.pmax).toFixed(1)).join("L")+`L${X(x*60)} ${Y(cur,m.pmax)}`);
+ const cd=$("cd"+i);cd.style.opacity=stop?0:1;cd.setAttribute("cx",X(x*60));cd.setAttribute("cy",Y(cur,m.pmax));$("cu"+i).setAttribute("stroke",m.status==="warn"?"#b26a00":"#17191a")})})}</script></body></html>
