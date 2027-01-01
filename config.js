@@ -3,6 +3,10 @@
 // ─────────────────────────────────────────────
 window.CONFIG = {
   plant: "사출 1공장",        // 화면 상단에 나오는 사업장 이름
+  sheetId: "1i5lWkMB9Zgui1y76upZSe5ZXkGKu35ArKCPzgbuKG-U", // 수동 입력 구글 시트. 주소 뒤에 ?src=sheet 를 붙이면 이 시트를 읽습니다
+  sheetPollSeconds: 15,       // 구글 시트를 몇 초마다 다시 읽을지
+  holdTolerance: 0.05,        // 시트의 보압이 기준에서 이 비율을 넘게 벗어나면 이상으로 표시 (0.05 = 5%)
+  dayStart: 8,                // 작업 시작 시각 (시)
   dataUrl: "",                // 비워 두면 시연용 가상 데이터. 실제 데이터(JSON) 주소를 넣으면 실데이터로 전환
   pollSeconds: 2,             // 실데이터를 몇 초마다 다시 읽을지
   speed: 1                    // 시연 배속 (1 = 실제 속도). 주소 뒤에 ?speed=10 을 붙여도 됩니다

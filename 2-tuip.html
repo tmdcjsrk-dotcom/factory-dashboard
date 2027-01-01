@@ -7,14 +7,14 @@
 .g{display:grid;grid-template-columns:116rem 1fr;gap:1.4rem;min-height:0}
 .l{display:grid;grid-template-rows:1fr 27rem;gap:1.4rem;min-height:0}.b{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;min-height:0}
 .r{display:grid;grid-template-rows:25.5rem 25.5rem 1fr;gap:1.4rem;min-height:0}
-#lanes{display:grid;grid-template-rows:auto repeat(4,1fr)}.lane{border-top:.1rem solid var(--line);min-height:0}.lane svg{width:100%;height:100%}
+#lanes{display:grid;grid-template-rows:auto;grid-auto-rows:1fr}.mt{display:grid;grid-template-columns:18rem 24rem 1fr 20rem 17rem;gap:1.6rem;align-items:center}.mt b.x{font-size:3.4rem;line-height:1.1;display:block}.bg{display:flex;gap:.6rem;flex-wrap:wrap}.bg i{width:3.6rem;height:4.8rem;border-radius:.8rem;border-top:.8rem solid rgba(0,0,0,.25)}.lane{border-top:.1rem solid var(--line);min-height:0}.lane svg{width:100%;height:100%}
 .blk{display:flex;justify-content:space-between;border:.2rem solid var(--bad);padding:.7rem 1.2rem;margin-bottom:.6rem}.blk.no{border-color:var(--line)}
 </style></head><body><div class="stage"><header></header><main><div class="kpi" id="k"></div><div class="g">
-<div class="l"><section id="lanes"><div class="hd"><h2>원재료 흐름<small>LOT → 건조기 → 호퍼 → 사출기</small></h2></div></section>
+<div class="l"><section id="lanes"><div class="hd"><h2>원재료 흐름<small id="ls">LOT → 건조기 → 호퍼 → 사출기</small></h2></div></section>
 <div class="b"><section><h2>시간대별 원료 소비<small>kg, 원재료별</small></h2><div class="ch" id="cs"></div></section><section><h2>건조기 온도 편차<small>설정 대비 ℃, 띠 = 허용 ±3</small></h2><div class="ch" id="dr"></div></section></div></div>
-<div class="r"><section><h2>투입량은 어디로 갔나<small>투입 + 이월 기준</small></h2><div class="pie" id="p1"></div></section><section><h2>원재료별 소비 비중</h2><div class="pie" id="p2"></div></section><section><h2>투입 기록</h2><div id="blk"></div><table><tbody id="log"></tbody></table></section></div>
+<div class="r"><section><h2 id="ph"></h2><div class="pie" id="p1"></div></section><section><h2>원재료별 소비 비중</h2><div class="pie" id="p2"></div></section><section><h2>투입 기록</h2><div id="blk"></div><table><tbody id="log"></tbody></table></section></div>
 </div></main></div>
-<script src="config.js"></script><script src="sim.js"></script><script src="common.js"></script><script src="charts.js"></script>
+<script src="config.js"></script><script src="sim.js"></script><script src="gsheet.js"></script><script src="common.js"></script><script src="charts.js"></script>
 <script>{
 const {run,msg,set,E,N,$,col}=APP;let built=0;
 const T=(x,y,z,t,a="")=>`<text x="${x}" y="${y}" font-size="${z}" ${a}>${t}</text>`,SU='fill="#a5adb3"',B='font-weight="700"',TK="M262 8h130v88l-38 32h-54l-38-32z",HP="M664 12h96v50l-32 28h-32l-32-28z";
@@ -26,18 +26,23 @@ function build(L){L.forEach((l,i)=>{const d=document.createElement("div");d.clas
  <path d="M354 124H620V8H712V14" fill="none" stroke="#30363b" stroke-width="14"/><path id="pb${i}" d="M354 124H620V8H712V14" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 14"/>
  <clipPath id="ch${i}"><path d="${HP}"/></clipPath><path d="${HP}" fill="#0f1113"/><g clip-path="url(#ch${i})"><rect id="hl${i}" x="664" width="96" height="90" fill="${c}"/></g><path d="${HP}" fill="none" stroke="#a5adb3" stroke-width="4"/>
  <path id="pc${i}" d="M712 92V112" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 13"/><path d="M656 110h150v22H656l-18-8v-6z" fill="#a5adb3"/><path d="M806 104h24v34h-24z" fill="#5d666e"/><g id="ht${i}"></g></svg>`;$("lanes").append(d)});built=L.length}
-run(1,s=>{const L=s.lanes;if(!built)build(L);
- L.forEach((l,i)=>{if(i>=built)return;$("dl"+i).setAttribute("y",128-116*Math.min(1,l.dryer.kg/l.dryer.cap));$("hl"+i).setAttribute("y",90-74*Math.min(1,l.hopper.kg/l.hopper.cap));
+const ST={run:["ok","● 공급 중"],warn:["warn","▲ "],stop:["bad","■ "]};
+function manual(L){if(built!==L.length){$("lanes").querySelectorAll(".lane").forEach(e=>e.remove());L.forEach((l,i)=>{const d=document.createElement("div");d.className="lane mt";d.id="mt"+i;$("lanes").append(d)});built=L.length;$("ls").textContent="시트에 적은 투입 기록"}
+ L.forEach((l,i)=>{const q=ST[l.status],t=l.dryer.temp,o=t!=null&&l.dryer.set!=null&&Math.abs(t-l.dryer.set)>3;
+ set("mt"+i,`<div><b class="x">${E(l.no)}호기</b><span class="st ${q[0]}">${q[1]}${l.status==="run"?"":E(l.reason)}</span></div><div><span class="dot" style="background:${col(l.color)}"></span><b>${E(l.grade)}</b><div class="sub">${E(l.lot)}<br>마지막 투입 ${E(l.at)}</div></div><div class="bg">${`<i style="background:${col(l.color)}"></i>`.repeat(Math.min(14,l.bags))}</div><div><b class="x ${o?"bad":""}">${t==null?"–":N(t,1)+"℃"}</b><span class="sub">건조 설정 ${l.dryer.set==null?"–":N(l.dryer.set)}℃</span></div><div style="text-align:right"><b class="x">${N(l.bags)}포</b><span class="sub">소비 ${N(l.cons,1)} kg</span></div>`)})}
+run(1,s=>{const L=s.lanes;if(s.manual)manual(L);else if(!built)build(L);
+ if(!s.manual)L.forEach((l,i)=>{if(i>=built)return;$("dl"+i).setAttribute("y",128-116*Math.min(1,l.dryer.kg/l.dryer.cap));$("hl"+i).setAttribute("y",90-74*Math.min(1,l.hopper.kg/l.hopper.cap));
  set("lt"+i,T(22,84,18,E(l.lot),SU)+T(22,108,21,l.bags+"포 투입",B));
  set("dt"+i,T(408,28,18,"건조기 · 설정 "+N(l.dryer.set)+"℃",SU)+T(408,66,36,N(l.dryer.temp,1)+"℃",B+(Math.abs(l.dryer.temp-l.dryer.set)>3?' fill="#f0605a"':""))+T(408,96,18,`잔량 ${N(l.dryer.kg)} kg · 이슬점 ${N(l.dryer.dew)}℃`,SU));
  const S={run:["● 공급 중","#3cae66"],warn:["▲ "+l.reason,"#f0a83a"],stop:["■ "+l.reason,"#f0605a"]}[l.status]||["",""];
  set("ht"+i,T(890,40,30,l.no+"호기",B)+T(890,72,19,E(S[0]),`${B} fill="${S[1]}"`)+T(890,104,18,l.pulling?"호퍼로 이송 중":"호퍼 공급 대기",SU)+T(1256,40,28,N(l.hopper.kg,2)+" kg",B+' text-anchor="end"')+T(1256,64,17,"호퍼 잔량",SU+' text-anchor="end"')+T(1256,96,22,N(l.kgh,1)+" kg/h",B+' text-anchor="end"')+T(1256,118,17,"소비 속도",SU+' text-anchor="end"'))});
- const b=s.block,I=s.input,st=L.filter(l=>l.status==="stop"),tot=I.bagKg+I.carry,con=I.good+I.ng+I.runner,bn=b?b.n:0,dv=Math.max(...L.map(l=>Math.abs(l.dryer.temp-l.dryer.set)));
- b&&b.ago<1800?msg(`${b.t} 오투입 차단 · ${b.sub}`,1):st.length?msg(`${st[0].no}호기 정지, 원재료 공급 대기 · ${st[0].reason}`,1):msg(`${L.length}개 라인 모두 LOT 일치, 정상 공급 중입니다`);
- const K=[["오늘 투입",N(I.bags),"포",N(I.bagKg)+" kg"],["원료 수율",con?N(I.good/con*100,1):"–","%","양품 / 소비"],["러너 비율",con?N(I.runner/con*100,1):"–","%",N(I.runner,1)+" kg"],["LOT 일치율",I.bags+bn?N(I.bags/(I.bags+bn)*100):"–","%",`차단 ${bn}건`],["건조 최대 편차",N(dv,1),"℃","허용 ±3"],["설비 안 잔량",N(I.wip,1),"kg","건조기 + 호퍼"]];
+ const b=s.block,I=s.input,st=L.filter(l=>l.status==="stop"),tot=s.manual?I.good+I.ng+I.runner:I.bagKg+I.carry,con=I.good+I.ng+I.runner,bn=b?b.n:0,dv=Math.max(0,...L.map(l=>l.dryer.temp==null||l.dryer.set==null?0:Math.abs(l.dryer.temp-l.dryer.set)));
+ b&&b.ago<1800?msg(`${b.t} 오투입 차단 · ${b.sub}`,1):st.length?msg(`${st[0].no}호기 정지, 원재료 공급 대기 · ${st[0].reason}`,1):s.manual&&b?msg(`오늘 오투입 ${b.n}건 발견, 마지막 ${b.t} · ${b.sub}`,1):msg(`${L.length}개 라인 모두 LOT 일치, 정상 공급 중입니다`);
+ const K=[["오늘 투입",N(I.bags),"포",N(I.bagKg)+" kg"],["원료 수율",con?N(I.good/con*100,1):"–","%","양품 / 소비"],["러너 비율",con?N(I.runner/con*100,1):"–","%",N(I.runner,1)+" kg"],["LOT 일치율",I.bags+bn?N(I.bags/(I.bags+bn)*100):"–","%",`${s.manual?"불일치":"차단"} ${bn}건`],["건조 최대 편차",N(dv,1),"℃","허용 ±3"],s.manual?["오늘 소비",N(con,1),"kg","샷 수로 계산"]:["설비 안 잔량",N(I.wip,1),"kg","건조기 + 호퍼"]];
  set("k",K.map((k,i)=>`<div><span>${k[0]}</span><b>${k[1]}<span class="u">${k[2]}</span></b><em>${k[3]}</em></div>`).join(""));
+ set("ph",s.manual?"소비한 원료는 어디로 갔나<small>생산 실적 기준</small>":"투입량은 어디로 갔나<small>투입 + 이월 기준</small>");
  const p=CH.balance(s),u=CH.used(s);set("p1",CH.donut(p,{top:N(tot,1),sub:"kg"})+CH.legend(p," kg",1));set("p2",CH.donut(u,{top:N(u.reduce((a,x)=>a+x.v,0),1),sub:"kg 소비"})+CH.legend(u," kg",1));
- set("cs",CH.consume(s,{W:540,H:190,fs:17}));set("dr",CH.dryer(s,{W:540,H:190,fs:17}));
- set("blk",b?`<div class="blk"><b class="bad">■ 오투입 차단 ${E(b.t)}</b><span>${E(b.sub)}</span></div>`:'<div class="blk no"><b class="ok">● 오투입 없음</b></div>');
+ set("cs",CH.consume(s,{W:540,H:190,fs:17}));set("dr",CH[s.manual?"dryerDay":"dryer"](s,{W:540,H:190,fs:17}));
+ set("blk",b?`<div class="blk"><b class="bad">■ 오투입 ${s.manual?"발견":"차단"} ${E(b.t)}</b><span>${E(b.sub)}</span></div>`:'<div class="blk no"><b class="ok">● 오투입 없음</b></div>');
  set("log",s.log.slice(0,4).map(l=>`<tr><td><b>${E(l.t)}</b><td><span class="dot" style="background:${col(l.color)}"></span>${E(l.title)}<td class="sub">${E(l.sub.split(" · ").filter((x,i,a)=>a.length<3||i!==1).join(" · "))}`).join(""));
-},(s,dt,ts)=>{if(!built)return;s.lanes.slice(0,built).forEach((l,i)=>{const o=-ts*70,pb=$("pb"+i),pc=$("pc"+i),pa=$("pa"+i);pb.style.opacity=pa.style.opacity=l.pulling?1:.35;if(l.pulling){pb.style.strokeDashoffset=o%14;pa.style.strokeDashoffset=o*.6%14}pc.style.opacity=l.status==="stop"?.2:1;if(l.status!=="stop")pc.style.strokeDashoffset=-ts*22%13})})}</script></body></html>
+},(s,dt,ts)=>{if(!built||s.manual)return;s.lanes.slice(0,built).forEach((l,i)=>{const o=-ts*70,pb=$("pb"+i),pc=$("pc"+i),pa=$("pa"+i);pb.style.opacity=pa.style.opacity=l.pulling?1:.35;if(l.pulling){pb.style.strokeDashoffset=o%14;pa.style.strokeDashoffset=o*.6%14}pc.style.opacity=l.status==="stop"?.2:1;if(l.status!=="stop")pc.style.strokeDashoffset=-ts*22%13})})}</script></body></html>

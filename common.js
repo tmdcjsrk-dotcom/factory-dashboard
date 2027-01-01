@@ -17,18 +17,25 @@ window.APP = (() => {
   }
   const p2 = n => String(Math.floor(n)).padStart(2, "0"), fmt = t => p2(t / H) + ":" + p2(t % H / 60) + ":" + p2(t % 60);
   const PAGES = [["1-saip.html", "사입"], ["2-tuip.html", "공정투입"], ["3-sachul.html", "사출"]];
-  let snap = null, got = 0, err = false;
+  let snap = null, got = 0, err = "";
+  const SHEET = Q.get("src") === "sheet" && !!C.sheetId, LIVE = SHEET || !!C.dataUrl;
+  const other = () => { const q = new URLSearchParams(location.search); SHEET ? q.delete("src") : q.set("src", "sheet"); q.delete("t"); q.delete("speed"); const s = q.toString(); return location.pathname.split("/").pop() + (s ? "?" + s : "") + location.hash };
 
   function head(k) {
     const h = document.querySelector("header");
-    h.innerHTML = `<h1>${PAGES[k][1]}</h1><p id="msg"></p><div class="clk"><small id="day"></small><b id="clk"></b><nav aria-label="화면 이동">${PAGES.map((p, i) => `<a href="${p[0]}${E(location.search)}" ${i === k ? 'aria-current="page"' : ""}>${p[1]}</a>`).join("")}<button id="fs">전체화면</button></nav></div>`;
+    h.innerHTML = `<h1>${PAGES[k][1]}</h1><p id="msg"></p><div class="clk"><small id="day"></small><b id="clk"></b><nav aria-label="화면 이동">${PAGES.map((p, i) => `<a href="${p[0]}${E(location.search)}" ${i === k ? 'aria-current="page"' : ""}>${p[1]}</a>`).join("")}<a href="${E(other())}">${SHEET ? "시연 보기" : "시트 보기"}</a><button id="fs">전체화면</button></nav></div>`;
     const fs = () => { try { const d = document; const r = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen(); r && r.catch && r.catch(() => { }) } catch (e) { } };
     $("fs").onclick = fs;
     addEventListener("keydown", e => { if (e.key === "f" || e.key === "F") fs(); if ("123".includes(e.key) && e.key.length === 1) location.href = PAGES[e.key - 1][0] + location.search });
   }
   function clock() {
     const n = new Date(), ds = n.getFullYear() + "." + p2(n.getMonth() + 1) + "." + p2(n.getDate());
-    if (C.dataUrl) {
+    const at = () => { const g = new Date(got); return fmt(g.getHours() * H + g.getMinutes() * 60 + g.getSeconds()) };
+    if (SHEET) {
+      $("clk").textContent = fmt(secs());
+      $("day").innerHTML = snap ? `구글 시트 · ${E(snap.day.replace(/-/g, "."))} 기록<br>${err ? "연결 끊김 · 마지막 " : "갱신 "}${at()}` : err ? "구글 시트 연결 안 됨" : "구글 시트 읽는 중";
+      if (!snap && err) msg(err, 1); else if (!snap) msg("구글 시트를 읽고 있습니다");
+    } else if (C.dataUrl) {
       $("clk").textContent = fmt(secs());
       $("day").innerHTML = E(C.plant) + "<br>" + (err ? `연결 끊김 · 마지막 수신 ${got ? fmt(new Date(got).getHours() * H + new Date(got).getMinutes() * 60 + new Date(got).getSeconds()) : "없음"}` : ds);
     } else {
@@ -38,23 +45,24 @@ window.APP = (() => {
   }
   async function poll() {
     try {
+      if (SHEET) { snap = await window.GS.load(C.sheetId); got = Date.now(); err = ""; setTimeout(poll, C.sheetPollSeconds * 1000); return }
       const r = await fetch(C.dataUrl + (C.dataUrl.includes("?") ? "&" : "?") + "_=" + Date.now(), { cache: "no-store" });
       if (!r.ok) throw Error(r.status);
-      snap = await r.json(); got = Date.now(); err = false;
-    } catch (e) { err = true; console.error("데이터 수신 실패:", e) }
-    setTimeout(poll, C.pollSeconds * 1000);
+      snap = await r.json(); got = Date.now(); err = "";
+    } catch (e) { err = e instanceof TypeError ? "구글 시트를 읽지 못했습니다. 시트의 링크 공유를 확인하세요" : e.message; console.error("데이터 수신 실패:", e) }
+    setTimeout(poll, (SHEET ? C.sheetPollSeconds : C.pollSeconds) * 1000);
   }
   function run(k, render, anim) {
     if (k !== null) head(k);
     const step = () => {
-      if (!C.dataUrl) { const n = new Date(); snap = window.SIM.snapshot(vt(), n.getFullYear() * 1e4 + (n.getMonth() + 1) * 100 + n.getDate()); got = Date.now() }
-      clock(); if (snap) try { render(snap) } catch (e) { console.error("화면 그리기 오류:", e) }
+      if (!LIVE) { const n = new Date(); snap = window.SIM.snapshot(vt(), n.getFullYear() * 1e4 + (n.getMonth() + 1) * 100 + n.getDate()); got = Date.now() }
+      clock(); if (snap) try { render(snap); if (snap.issues && snap.issues.length) msg(`시트 확인 필요: ${snap.issues[0]}${snap.issues.length > 1 ? ` 외 ${snap.issues.length - 1}건` : ""}`, 1) } catch (e) { console.error("화면 그리기 오류:", e) }
     };
-    if (C.dataUrl) poll();
+    if (LIVE) poll();
     step(); setInterval(step, 250);
     if (anim) { const f = ts => { if (snap) anim(snap, (Date.now() - got) / 1000 * speed, ts / 1000); requestAnimationFrame(f) }; requestAnimationFrame(f) }
   }
   const msg = (t, a) => { const m = $("msg"); if (m.textContent !== t) m.textContent = t; m.className = a ? "alert" : "" };
   const set = (id, h) => { const e = $(id); if (e && e._h !== h) { e._h = h; e.innerHTML = h } };
-  return { run, msg, set, E, N, $, col, PAGES };
+  return { SHEET, other, run, msg, set, E, N, $, col, PAGES };
 })();

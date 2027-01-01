@@ -13,16 +13,16 @@
 .nx{grid-template-columns:19rem 1fr}.nx .lg{grid-template-columns:1.4rem 1fr auto}.nx .lg em{display:none}
 </style></head><body><div class="stage"><header></header><main><div class="kpi" id="k"></div><div class="g">
 <div class="l"><section><h2>재고 구성</h2><div class="pie nx" id="p1"></div></section><section><h2>원재료별 재고<small>세로선 = 안전재고</small></h2><table><tbody id="mt"></tbody></table></section>
-<section><h2>공급사별 입고 계획</h2><div class="pie" id="p2" style="grid-template-columns:1fr;justify-items:center;align-content:space-evenly"></div></section><section><div class="hd"><h2>7일 재고 전망<small>추가 발주가 없을 때, 안전재고 대비</small></h2></div><div class="ch" id="fc"></div><div class="keys" id="fk" style="margin:.6rem 0 0 4rem"></div></section></div>
+<section><h2>공급사별 입고</h2><div class="pie" id="p2" style="grid-template-columns:1fr;justify-items:center;align-content:space-evenly"></div></section><section><div class="hd"><h2>7일 재고 전망<small>추가 발주가 없을 때, 안전재고 대비</small></h2></div><div class="ch" id="fc"></div><div class="keys" id="fk" style="margin:.6rem 0 0 4rem"></div></section></div>
 <div class="r"><section id="nw"><div class="hd"><h2 id="nt"></h2></div><div id="sc" style="display:flex;justify-content:space-between;align-items:end"></div><div class="steps" id="sp"></div><div class="ins" id="ins"></div></section><section><h2>오늘 입고 일정</h2><table><tbody id="del"></tbody></table></section></div>
 </div></main></div>
-<script src="config.js"></script><script src="sim.js"></script><script src="common.js"></script><script src="charts.js"></script>
+<script src="config.js"></script><script src="sim.js"></script><script src="gsheet.js"></script><script src="common.js"></script><script src="charts.js"></script>
 <script>{
 const {run,msg,set,E,N,col}=APP,cls={완료:"ok",보류:"bad",계근:"warn",검사:"warn",예정:""},ico={완료:"●",보류:"■",계근:"▲",검사:"▲",예정:"○"};
 run(0,s=>{
  const M=s.materials,low=M.filter(m=>m.stock<m.safety).sort((a,b)=>a.stock/a.safety-b.stock/b.safety)[0],p=s.purchase,D=s.deliveries,cnt=q=>D.filter(d=>d.state===q).length,tot=M.reduce((a,m)=>a+m.stock,0),mn=[...M].sort((a,b)=>a.days-b.days)[0],ins=cnt("완료")+cnt("보류");
  low?msg(`${low.grade} 재고 ${N(low.days,1)}일분, 안전재고 미달`+(low.held?` · ${N(low.held)} kg 검사 보류`:""),1):msg("모든 원재료가 안전재고 이상입니다");
- const K=[["오늘 사입 금액",N(p.won),"원","검사<br>완료분"],["입고 확정률",N(p.kg/p.planKg*100),"%",`${N(p.kg)}<br>/ ${N(p.planKg)} kg`],["수입검사 합격률",ins?N(cnt("완료")/ins*100):"–","%",`합격 ${cnt("완료")}<br>보류 ${cnt("보류")}`],["총 재고",N(tot),"kg",""],["최소 재고일수",N(mn.days,1),"일",E(mn.grade)],["창고 온·습도",N(s.room.temp,1),"℃",`습도<br>${N(s.room.hum)}%`]];
+ const K=[["오늘 사입 금액",N(p.won),"원","검사<br>완료분"],["입고 확정률",N(p.kg/p.planKg*100),"%",`${N(p.kg)}<br>/ ${N(p.planKg)} kg`],["수입검사 합격률",ins?N(cnt("완료")/ins*100):"–","%",`합격 ${cnt("완료")}<br>보류 ${cnt("보류")}`],["총 재고",N(tot),"kg",""],["최소 재고일수",N(mn.days,1),"일",E(mn.grade)],s.room?["창고 온·습도",N(s.room.temp,1),"℃",`습도<br>${N(s.room.hum)}%`]:["오늘 입고",D.length,"건","마지막 기록<br>"+s.lastAt]];
  set("k",K.map((k,i)=>`<div><span>${k[0]}</span><b class="${i===4&&mn.stock<mn.safety?"bad":""}">${k[1]}<span class="u">${k[2]}</span></b><em>${k[3]}</em></div>`).join(""));
  const a=CH.stock(s),v=CH.vendor(s);
  set("p1",CH.donut(a,{top:N(tot),sub:"kg"})+CH.legend(a));
@@ -30,6 +30,7 @@ run(0,s=>{
  const mx=Math.max(...M.map(m=>Math.max(m.stock,m.safety)))*1.05;
  set("mt",`<tr><th>원재료<th style="width:23rem"><th class="n">재고<th class="n">일수<th class="n">발주 시한</tr>`+M.map(m=>{const d=Math.floor((m.stock-m.safety)/m.perDay);return `<tr><td><span class="dot" style="background:${col(m.color)}"></span><b>${E(m.grade)}</b><td><div class="bar" style="--c:${col(m.color)}"><i style="width:${m.stock/mx*100}%"></i><s style="left:${m.safety/mx*100}%"></s></div><td class="n"><b>${N(m.stock)}</b> kg<td class="n">${N(m.days,1)}일<td class="n"><span class="st ${d<0?"bad":d<2?"warn":"ok"}">${d<0?"■ 즉시":d<1?"▲ 오늘":(d<2?"▲ ":"● ")+d+"일 내"}</span>`}).join(""));
  set("fc",CH.forecast(s,{W:620,H:330,fs:18}));set("fk",M.map(m=>`<span><span class="dot" style="background:${col(m.color)}"></span>${E(m.grade)}</span>`).join(""));
+ if(!D.length){set("nt","오늘 입고 기록 없음");set("sc","");set("sp","")}
  const f=D[s.focus];if(f){
  set("nt",`<span class="dot" style="background:${col(f.color)}"></span>${E(f.mat)}<small>${E(f.vendor)} · ${E(f.lot)}</small>`);
  const L=f.state==="계근"?[N(s.scale.kg,2),"kg","계근 중",`${f.weighed} / ${f.bags}포`]:f.state==="예정"?[Math.floor(f.eta/60)+":"+String(Math.floor(f.eta%60)).padStart(2,"0"),"후 도착","입고 대기",f.arr+" 예정"]:[N(f.kg),"kg",f.state==="검사"?"수입검사 중":f.state,`${f.bags}포 계근 완료`];
