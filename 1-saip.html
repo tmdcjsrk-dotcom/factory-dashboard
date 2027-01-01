@@ -22,7 +22,7 @@ const {run,msg,set,E,N,col}=APP,cls={완료:"ok",보류:"bad",계근:"warn",검�
 run(0,s=>{
  const M=s.materials,low=M.filter(m=>m.stock<m.safety).sort((a,b)=>a.stock/a.safety-b.stock/b.safety)[0],p=s.purchase,D=s.deliveries,cnt=q=>D.filter(d=>d.state===q).length,tot=M.reduce((a,m)=>a+m.stock,0),mn=[...M].sort((a,b)=>a.days-b.days)[0],ins=cnt("완료")+cnt("보류");
  low?msg(`${low.grade} 재고 ${N(low.days,1)}일분, 안전재고 미달`+(low.held?` · ${N(low.held)} kg 검사 보류`:""),1):msg("모든 원재료가 안전재고 이상입니다");
- const K=[["오늘 사입 금액",N(p.won),"원","검사<br>완료분"],["입고 확정률",N(p.kg/p.planKg*100),"%",`${N(p.kg)}<br>/ ${N(p.planKg)} kg`],["수입검사 합격률",ins?N(cnt("완료")/ins*100):"–","%",`합격 ${cnt("완료")}<br>보류 ${cnt("보류")}`],["총 재고",N(tot),"kg",""],["최소 재고일수",N(mn.days,1),"일",E(mn.grade)],s.room?["창고 온·습도",N(s.room.temp,1),"℃",`습도<br>${N(s.room.hum)}%`]:["오늘 입고",D.length,"건","마지막 기록<br>"+s.lastAt]];
+ const K=[["오늘 사입 금액",N(p.won),"원","검사<br>완료분"],["입고 확정률",N(p.kg/p.planKg*100),"%",`${N(p.kg)}<br>/ ${N(p.planKg)} kg`],["수입검사 합격률",ins?N(cnt("완료")/ins*100):"–","%",`합격 ${cnt("완료")}<br>보류 ${cnt("보류")}`],["총 재고",N(tot),"kg",""],["최소 재고일수",N(mn.days,1),"일",E(mn.grade)],["오늘 원료 소비",N(s.input.good+s.input.ng+s.input.runner,1),"kg",s.room?`창고 ${N(s.room.temp,1)}℃<br>습도 ${N(s.room.hum)}%`:`입고 ${D.length}건<br>${s.lastAt} 현재`]];
  set("k",K.map((k,i)=>`<div><span>${k[0]}</span><b class="${i===4&&mn.stock<mn.safety?"bad":""}">${k[1]}<span class="u">${k[2]}</span></b><em>${k[3]}</em></div>`).join(""));
  const a=CH.stock(s),v=CH.vendor(s);
  set("p1",CH.donut(a,{top:N(tot),sub:"kg"})+CH.legend(a));
